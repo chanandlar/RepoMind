@@ -59,3 +59,24 @@ def _apply_overlap(chunks: list[str]) -> list[str]:
         overlapped.append(tail + chunks[i])
 
     return overlapped
+
+
+def chunk_file(file, repo_key: str) -> list:
+    if file.type == "doc":
+        separators = DOC_SEPARATORS
+    elif file.type == "source":
+        separators = SOURCE_SEPARATORS
+    else:
+        separators = DOC_SEPARATORS
+
+    raw_chunks = _recursive_split(file.content, separators)
+    overlapped_chunks = _apply_overlap(raw_chunks)
+
+    result = []
+    for i, text in enumerate(overlapped_chunks):
+        chunk = Chunk(text=text, source_path=file.path, 
+                      repo_key=repo_key, type=file.type)
+        result.append(chunk)
+
+    logger.debug(f"chunk_file: {file.path} → {len(result)} chunks")
+    return result
