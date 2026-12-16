@@ -1,7 +1,7 @@
 import os
 import logging
 import chromadb
-from store.models import Chunk
+from askcodebase.store.models import Chunk
 
 logger = logging.getLogger(__name__)
 

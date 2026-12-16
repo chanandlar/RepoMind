@@ -1,9 +1,9 @@
 import logging
-from ingestion.fetcher import GitHubFetcher, parse_repo_url
-from ingestion.chunker import chunk_file
-from ingestion.contextualizer import contextualize_chunk
-from store.vector_store import VectorStore
-from store.status import get_state, set_state, RepoState, IngestionStatus
+from askcodebase.ingestion.fetcher import GitHubFetcher, parse_repo_url
+from askcodebase.ingestion.chunker import chunk_file
+from askcodebase.ingestion.contextualizer import contextualize_chunk
+from askcodebase.store.vector_store import VectorStore
+from askcodebase.store.status import get_state, set_state, RepoState, IngestionStatus
 
 logger = logging.getLogger(__name__)
 

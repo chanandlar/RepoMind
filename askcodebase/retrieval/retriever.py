@@ -1,6 +1,6 @@
 import logging
-from retrieval.bm25_retriever import BM25Retriever
-from retrieval.semantic_retriever import SemanticRetriever
+from askcodebase.retrieval.bm25_retriever import BM25Retriever
+from askcodebase.retrieval.semantic_retriever import SemanticRetriever
 
 logger = logging.getLogger(__name__)
 

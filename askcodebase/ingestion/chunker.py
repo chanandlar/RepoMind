@@ -1,6 +1,6 @@
 import re
 import logging
-from store.models import FetchedFile, Chunk
+from askcodebase.store.models import FetchedFile, Chunk
 
 logger = logging.getLogger(__name__)
 

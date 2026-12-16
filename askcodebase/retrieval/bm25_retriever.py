@@ -1,7 +1,7 @@
 import re
 import logging
 from rank_bm25 import BM25Okapi
-from store.vector_store import VectorStore
+from askcodebase.store.vector_store import VectorStore
 
 logger = logging.getLogger(__name__)
 

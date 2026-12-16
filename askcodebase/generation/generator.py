@@ -1,7 +1,7 @@
 import os
 import logging
 from openai import OpenAI
-from store.status import get_state, IngestionStatus
+from askcodebase.store.status import get_state, IngestionStatus
 
 logger = logging.getLogger(__name__)
 

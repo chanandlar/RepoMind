@@ -1,6 +1,6 @@
 import logging
 from sentence_transformers import SentenceTransformer
-from store.vector_store import VectorStore
+from askcodebase.store.vector_store import VectorStore
 
 logger = logging.getLogger(__name__)
 

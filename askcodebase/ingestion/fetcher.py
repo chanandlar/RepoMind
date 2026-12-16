@@ -4,7 +4,7 @@ import time
 import base64
 import logging
 import requests
-from store.models import RepoMetadata, FetchedFile
+from askcodebase.store.models import RepoMetadata, FetchedFile
 
 logger = logging.getLogger(__name__)
 
