@@ -1,7 +1,7 @@
 import logging
+import threading
 from askcodebase.ingestion.fetcher import GitHubFetcher, parse_repo_url
 from askcodebase.ingestion.chunker import chunk_file
-from askcodebase.ingestion.contextualizer import contextualize_chunk
 from askcodebase.store.vector_store import VectorStore
 from askcodebase.store.status import get_state, set_state, RepoState, IngestionStatus
 
@@ -16,10 +16,7 @@ class IngestionPipeline:
 
     def _process_file(self, file, repo_key: str):
         chunks = chunk_file(file, repo_key)
-        contextualized = []
-        for chunk in chunks:
-            contextualized.append(contextualize_chunk(chunk, file.content))
-        self.store.upsert_chunks(contextualized)
+        self.store.upsert_chunks(chunks)
 
     def ingest_phase1(self, repo_url: str, branch: str = None):
         owner, repo = parse_repo_url(repo_url)
@@ -39,11 +36,28 @@ class IngestionPipeline:
     def ingest_phase2(self, repo_key: str, owner: str, repo: str, branch: str):
         logger.info(f"Starting phase 2 ingestion for {repo_key}")
 
-        for file in self.fetcher.fetch_source_files(owner, repo, branch):
-            self._process_file(file, repo_key)
+        def run_secondary():
+            for file in self.fetcher.fetch_secondary_files(owner, repo, branch):
+                self._process_file(file, repo_key)
 
-        for file in self.fetcher.fetch_issues(owner, repo):
-            self._process_file(file, repo_key)
+        def run_source():
+            for file in self.fetcher.fetch_source_files(owner, repo, branch):
+                self._process_file(file, repo_key)
+
+        def run_issues():
+            for file in self.fetcher.fetch_issues(owner, repo):
+                self._process_file(file, repo_key)
+
+        threads = [
+            threading.Thread(target=run_secondary),
+            threading.Thread(target=run_source),
+            threading.Thread(target=run_issues),
+        ]
+
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
 
         set_state(repo_key, RepoState(status=IngestionStatus.COMPLETE))
         logger.info(f"Phase 2 complete for {repo_key}")

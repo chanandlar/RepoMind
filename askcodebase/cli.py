@@ -1,6 +1,7 @@
 import threading
 import typer
-from askcodebase.main import pipeline, vector_store, generator
+from askcodebase.config import ensure_keys
+from askcodebase.main import setup
 from askcodebase.ingestion.fetcher import parse_repo_url
 from askcodebase.store.status import get_state
 from askcodebase.retrieval.bm25_retriever import BM25Retriever
@@ -12,15 +13,17 @@ app = typer.Typer()
 
 @app.command()
 def ingest(repo_url: str, branch: str = None):
+    ensure_keys()
+    ctx = setup()
     typer.echo(f"Ingesting {repo_url} ...")
 
-    pipeline.ingest_phase1(repo_url, branch=branch)
+    ctx.pipeline.ingest_phase1(repo_url, branch=branch)
 
     owner, repo = parse_repo_url(repo_url)
     repo_key = owner + "__" + repo
     state = get_state(repo_key)
 
-    thread = threading.Thread(target=pipeline.ingest_phase2, args=(repo_key, owner, repo, state.branch))
+    thread = threading.Thread(target=ctx.pipeline.ingest_phase2, args=(repo_key, owner, repo, state.branch))
     thread.daemon = True
     thread.start()
 
@@ -30,6 +33,8 @@ def ingest(repo_url: str, branch: str = None):
 
 @app.command()
 def chat(repo_url: str, question: str):
+    ensure_keys()
+    ctx = setup()
     owner, repo = parse_repo_url(repo_url)
     repo_key = owner + "__" + repo
 
@@ -38,11 +43,11 @@ def chat(repo_url: str, question: str):
         typer.echo(f"Repo '{repo_key}' has not been ingested yet. Run 'askcodebase ingest {repo_url}' first.")
         raise typer.Exit(code=1)
 
-    bm25 = BM25Retriever(store=vector_store, repo_key=repo_key)
-    semantic = SemanticRetriever(store=vector_store, repo_key=repo_key)
+    bm25 = BM25Retriever(store=ctx.vector_store, repo_key=repo_key)
+    semantic = SemanticRetriever(store=ctx.vector_store, repo_key=repo_key)
     retriever = HybridRetriever(bm25=bm25, semantic=semantic)
 
     chunks = retriever.search(question)
-    answer = generator.generate(query=question, chunks=chunks, repo_key=repo_key)
+    answer = ctx.generator.generate(query=question, chunks=chunks, repo_key=repo_key)
 
     typer.echo(answer)

@@ -12,7 +12,7 @@ dependencies = [
     "chromadb==0.5.23",
     "sentence-transformers==3.0.1",
     "rank-bm25==0.2.2",
-    "openai==1.51.0",
+    "openai>=1.56.0,<2.0.0",
     "python-dotenv==1.0.1",
     "typer==0.12.5",
 ]

@@ -21,7 +21,8 @@ def parse_repo_url(url: str) -> tuple[str, str]:
         return parts[0], parts[1]
     raise ValueError(f"Cannot parse GitHub URL: {url}")
 
-PRIORITY_PATHS = {"readme", "docs", "changelog", "contributing", "wiki"}
+PRIORITY_PATHS = {"readme", "docs", "wiki"}
+SECONDARY_PATHS = {"changelog", "contributing"}
 PRIORITY_EXTENSIONS = {".md", ".mdx", ".rst", ".txt"}
 SOURCE_EXTENSIONS = {".py", ".java", ".ts", ".js", ".go", ".rs", ".cpp", ".c", ".cs", ".rb"}
 SKIP_DIRS = {"node_modules", ".git", "dist", "build", "target", "__pycache__", ".idea", "vendor", "venv"}
@@ -91,9 +92,22 @@ class GitHubFetcher:
         name = os.path.basename(path_lower)
         _, ext = os.path.splitext(name)
         parts = path_lower.split("/")
+        if "docs" in parts and len(parts) > 2:
+            lang = parts[parts.index("docs") + 1]
+            if len(lang) == 2 and lang != "en":
+                return False
         in_priority_dir = any(p in PRIORITY_PATHS for p in parts[:-1])
         is_priority_name = any(name.startswith(p) for p in PRIORITY_PATHS)
         return (in_priority_dir or is_priority_name) and ext in PRIORITY_EXTENSIONS
+
+    def _is_secondary(self, path: str) -> bool:
+        path_lower = path.lower()
+        name = os.path.basename(path_lower)
+        _, ext = os.path.splitext(name)
+        parts = path_lower.split("/")
+        in_secondary_dir = any(p in SECONDARY_PATHS for p in parts[:-1])
+        is_secondary_name = any(name.startswith(p) for p in SECONDARY_PATHS)
+        return (in_secondary_dir or is_secondary_name) and ext in PRIORITY_EXTENSIONS
 
     def _is_source(self, path: str) -> bool:
         _, ext = os.path.splitext(path.lower())
@@ -105,6 +119,15 @@ class GitHubFetcher:
         tree = self._get_tree(owner, repo, branch)
         paths = [i["path"] for i in tree if i["type"] == "blob" and self._is_priority(i["path"])]
         logger.info(f"Found {len(paths)} priority files")
+        for path in paths:
+            content = self._fetch_file_content(owner, repo, path)
+            if content:
+                yield FetchedFile(path=path, content=content, type="doc")
+
+    def fetch_secondary_files(self, owner: str, repo: str, branch: str):
+        tree = self._get_tree(owner, repo, branch)
+        paths = [i["path"] for i in tree if i["type"] == "blob" and self._is_secondary(i["path"])]
+        logger.info(f"Found {len(paths)} secondary files")
         for path in paths:
             content = self._fetch_file_content(owner, repo, path)
             if content:

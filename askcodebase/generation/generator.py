@@ -2,22 +2,18 @@ import os
 import logging
 from openai import OpenAI
 from askcodebase.store.status import get_state, IngestionStatus
+from askcodebase.config import OPENROUTER_MODEL
 
 logger = logging.getLogger(__name__)
-
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-MODEL = "meta-llama/llama-3.1-8b-instruct:free"
-
-client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=OPENROUTER_API_KEY,
-)
 
 
 class Generator:
 
     def __init__(self):
-        pass
+        self.client = OpenAI(
+            base_url="https://openrouter.ai/api/v1",
+            api_key=os.getenv("OPENROUTER_API_KEY"),
+        )
 
     def _build_prompt(self, query: str, chunks: list) -> str:
         context_parts = []
@@ -43,8 +39,8 @@ Answer:"""
     def generate(self, query: str, chunks: list, repo_key: str) -> str:
         prompt = self._build_prompt(query, chunks)
 
-        response = client.chat.completions.create(
-            model=MODEL,
+        response = self.client.chat.completions.create(
+            model=OPENROUTER_MODEL,
             messages=[{"role": "user", "content": prompt}],
             temperature=0,
         )

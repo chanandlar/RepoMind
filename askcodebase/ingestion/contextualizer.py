@@ -2,19 +2,16 @@ import os
 import logging
 from openai import OpenAI
 from askcodebase.store.models import Chunk
+from askcodebase.config import OPENROUTER_MODEL
 
 logger = logging.getLogger(__name__)
 
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-MODEL = "meta-llama/llama-3.1-8b-instruct:free"
-
-client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=OPENROUTER_API_KEY,
-)
-
 
 def contextualize_chunk(chunk: Chunk, file_content: str) -> Chunk:
+    client = OpenAI(
+        base_url="https://openrouter.ai/api/v1",
+        api_key=os.getenv("OPENROUTER_API_KEY"),
+    )
     prompt = f"""Here is a file from a GitHub repository:
 <file>
 {file_content}
@@ -31,7 +28,7 @@ This context will be prepended to the chunk for search purposes.
 Reply with the context only, no extra commentary."""
 
     response = client.chat.completions.create(
-        model=MODEL,
+        model=OPENROUTER_MODEL,
         messages=[{"role": "user", "content": prompt}],
         max_tokens=150,
         temperature=0,
