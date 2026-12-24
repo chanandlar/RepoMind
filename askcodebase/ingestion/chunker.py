@@ -16,9 +16,14 @@ def _recursive_split(text: str, separators: list[str]) -> list[str]:
         return [text]
 
     if len(separators) == 0:
-        sep = " "
-    else:
-        sep = separators[0]
+        slices = []
+        i = 0
+        while i < len(text):
+            slices.append(text[i:i + CHUNK_SIZE])
+            i += CHUNK_SIZE
+        return slices
+
+    sep = separators[0]
 
     parts = text.split(sep)
     chunks = []

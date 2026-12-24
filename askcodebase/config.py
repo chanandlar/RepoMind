@@ -10,6 +10,12 @@ CONFIG_FILE = CONFIG_DIR / "config"
 
 OPENROUTER_MODEL = "meta-llama/llama-3.1-8b-instruct"
 
+SYSTEM_PROMPT = """You are an expert assistant helping developers understand a GitHub codebase.
+Use the provided context as your primary source to answer the question.
+If the context partially answers the question, answer what you can and mention what's missing.
+When referencing information, mention which file it came from.
+Only say you don't have information if the question is completely unrelated to the codebase."""
+
 KEYS = {
     "GITHUB_TOKEN": "GitHub personal access token (needs repo read scope)",
     "OPENROUTER_API_KEY": "OpenRouter API key",
